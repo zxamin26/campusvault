@@ -1,14 +1,13 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 from .database import engine
-from .routers import students
+from .routers import students,faculty
 from . import models
 
 app = FastAPI(title="CampusVault",version="0.1.0")
 
-models.Base.metadata.create_all(bind=engine)
-
 app.include_router(students.router)
+app.include_router(faculty.router)
 
 @app.get("/health")
 def greet():

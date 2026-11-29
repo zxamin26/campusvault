@@ -4,7 +4,7 @@ from jwt.exceptions import InvalidTokenError
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from . import models
+from .models import Faculty,Student
 from .database import get_db
 from .config import settings
 
@@ -12,9 +12,53 @@ SECRET_KEY=settings.secret_key
 ALGORITHM=settings.algorithm
 ACCESS_TOKEN_EXPIRE_MINUTES=settings.access_token_expire_minutes
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+student_scheme = OAuth2PasswordBearer(tokenUrl="login/student")
+faculty_scheme = OAuth2PasswordBearer(tokenUrl="login/faculty")
 
-def create_token(data: dict) -> str:
-    to_hash = data.copy()
-    to_hash["exp"] = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    return jwt.encode(to_hash, SECRET_KEY,algorithm=ALGORITHM)
+def create_token(user_id: int,role: str) -> str:
+
+    payload = {
+        "sub": str(user_id),
+        "role": role,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=60)
+    }
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def token_reader(token: str,expected_role: str) -> int:
+
+    try:
+        payload = jwt.decode(token, SECRET_KEY,algorithms=[ALGORITHM])
+    except InvalidTokenError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail='invalid or expired token')
+    if payload.get("role") != expected_role:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="wrong account type")
+    return int(payload["sub"])
+
+def get_current_student(token: str = Depends(student_scheme),db: Session = Depends(get_db)):
+
+    creds_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail='Authorization failed'
+         )
+
+    student = db.get(Student, token_reader(token, 'student'))
+
+    if not student:
+        raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail='Authorization failed'
+        )
+
+
+    return student
+
+def get_current_faculty(token: str = Depends(faculty_scheme),db: Session = Depends(get_db)):
+
+    fac = db.get(Faculty, token_reader(token, 'faculty'))
+    if not fac: 
+        raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail='Authorization failed'
+                )
+    return fac
