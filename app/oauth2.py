@@ -12,8 +12,8 @@ SECRET_KEY=settings.secret_key
 ALGORITHM=settings.algorithm
 ACCESS_TOKEN_EXPIRE_MINUTES=settings.access_token_expire_minutes
 
-student_scheme = OAuth2PasswordBearer(tokenUrl="login/student")
-faculty_scheme = OAuth2PasswordBearer(tokenUrl="login/faculty")
+student_scheme = OAuth2PasswordBearer(tokenUrl="student/login",scheme_name="StudentAuth")
+faculty_scheme = OAuth2PasswordBearer(tokenUrl="faculty/login",scheme_name="FacultyAuth")
 
 def create_token(user_id: int,role: str) -> str:
 
@@ -32,15 +32,10 @@ def token_reader(token: str,expected_role: str) -> int:
     except InvalidTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail='invalid or expired token')
     if payload.get("role") != expected_role:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="wrong account type")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detai="wrong account type")
     return int(payload["sub"])
 
 def get_current_student(token: str = Depends(student_scheme),db: Session = Depends(get_db)):
-
-    creds_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail='Authorization failed'
-         )
 
     student = db.get(Student, token_reader(token, 'student'))
 
@@ -49,7 +44,6 @@ def get_current_student(token: str = Depends(student_scheme),db: Session = Depen
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail='Authorization failed'
         )
-
 
     return student
 

@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from fastapi import APIRouter,Depends,HTTPException,status
-from .. import models,schemas,passhash,oauth2
+from .. import models,passhash,oauth2
 from ..database import get_db
 from fastapi.security import OAuth2PasswordRequestForm
 
@@ -19,3 +19,7 @@ def facuty_login(user_creds: OAuth2PasswordRequestForm = Depends(),
 
     return {"access_token": oauth2.create_token(fac.id, 'faculty'),
             "token_type":"bearer"}
+
+
+
+    
