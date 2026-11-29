@@ -1,4 +1,4 @@
-from sqlalchemy.orm import sessionmaker,DeclarativeBase
+from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from .config import settings
 
@@ -9,9 +9,6 @@ SessionLocal = sessionmaker(
     autoflush=False,
     autocommit=False
 )
-
-class Base(DeclarativeBase):
-    pass
 
 def get_db():
     db = SessionLocal()
