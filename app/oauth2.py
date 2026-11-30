@@ -20,7 +20,7 @@ def create_token(user_id: int,role: str) -> str:
     payload = {
         "sub": str(user_id),
         "role": role,
-        "exp": datetime.now(timezone.utc) + timedelta(minutes=60)
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
@@ -32,7 +32,7 @@ def token_reader(token: str,expected_role: str) -> int:
     except InvalidTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail='invalid or expired token')
     if payload.get("role") != expected_role:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detai="wrong account type")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="wrong account type")
     return int(payload["sub"])
 
 def get_current_student(token: str = Depends(student_scheme),db: Session = Depends(get_db)):

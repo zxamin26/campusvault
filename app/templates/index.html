@@ -1,0 +1,1321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusVault</title>
+
+<style>
+    * { box-sizing: border-box; }
+
+    :root {
+        --bg: #0b1120;
+        --panel: #151f30;
+        --border: #263449;
+        --accent: #38bdf8;
+        --muted: #94a3b8;
+    }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: #f1f5f9;
+        font-family: Arial, sans-serif;
+    }
+
+    nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 20px 6%;
+        background: #111827;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+        font-size: 25px;
+        font-weight: bold;
+        color: var(--accent);
+        cursor: pointer;
+    }
+
+    .nav-links, .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    button {
+        padding: 11px 17px;
+        border: none;
+        border-radius: 7px;
+        background: #0284c7;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+        transition: 0.15s;
+    }
+
+    button:hover { filter: brightness(1.2); }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .secondary { background: #263449; }
+    .accept { background: #15803d; }
+    .reject { background: #b91c1c; }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 25px;
+    }
+
+    .hero {
+        text-align: center;
+        padding: 65px 20px;
+    }
+
+    .hero h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        margin: 15px 0;
+    }
+
+    .eyebrow {
+        color: var(--accent);
+        letter-spacing: 3px;
+        font-size: 12px;
+    }
+
+    p {
+        color: var(--muted);
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 18px;
+    }
+
+    .card, .form-box, .stat {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        overflow-wrap: anywhere;
+    }
+
+    .card h2, .card h3 {
+        margin-top: 12px;
+    }
+
+    .card:hover {
+        border-color: #475569;
+    }
+
+    .form-box {
+        max-width: 500px;
+        margin: 20px auto;
+    }
+
+    label {
+        display: block;
+        margin: 16px 0 7px;
+        color: #cbd5e1;
+        font-size: 14px;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        background: var(--bg);
+        color: white;
+        border: 1px solid #334155;
+        border-radius: 7px;
+        font: inherit;
+        color-scheme: dark;
+    }
+
+    textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    form button {
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    .badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+        background: #164e63;
+        color: #67e8f9;
+        margin-right: 5px;
+    }
+
+    .pending {
+        background: #422006;
+        color: #fbbf24;
+    }
+
+    .accepted {
+        background: #14532d;
+        color: #86efac;
+    }
+
+    .rejected {
+        background: #450a0a;
+        color: #fca5a5;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 12px;
+        margin: 20px 0;
+    }
+
+    .stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .stat strong { font-size: 30px; }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    #message {
+        max-width: 1100px;
+        margin: 15px auto;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .success {
+        background: #14532d;
+        color: #bbf7d0;
+    }
+
+    .error {
+        background: #7f1d1d;
+        color: #fecaca;
+    }
+
+    #account-status {
+        color: var(--accent);
+        font-size: 14px;
+    }
+
+    hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 20px 0;
+    }
+
+    footer {
+        text-align: center;
+        color: #64748b;
+        padding: 50px 20px;
+        font-size: 13px;
+    }
+
+    a { color: var(--accent); }
+
+        a { color: var(--accent); }
+
+    /* COMPACT FACULTY APPLICANT CARDS */
+
+    #applicant-list {
+        grid-template-columns: repeat(
+            auto-fill, minmax(min(100%, 240px), 1fr)
+        );
+        gap: 12px;
+    }
+
+    .applicant-card {
+        padding: 14px;
+        border-radius: 8px;
+    }
+
+    .applicant-card h3 {
+        font-size: 16px;
+        margin: 10px 0 6px;
+    }
+
+    .applicant-card p {
+        font-size: 12px;
+        margin: 4px 0;
+        line-height: 1.4;
+    }
+
+    .applicant-card .actions {
+        margin-top: 12px;
+        gap: 6px;
+    }
+
+    .applicant-card button {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    .applicant-card .badge {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+
+</style>
+</head>
+
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo" onclick="showPage('home')">
+        CampusVault
+    </div>
+
+    <div class="nav-links">
+        <button class="secondary" onclick="showPage('home')">
+            Home
+        </button>
+
+        <button class="secondary" onclick="loadProjects()">
+            Explore Projects
+        </button>
+
+        <button id="my-apps-nav" class="hidden"
+                onclick="loadMyApplications()">
+            My Applications
+        </button>
+
+        <button id="my-projects-nav" class="hidden"
+                onclick="loadProjects(true)">
+            My Projects
+        </button>
+
+        <button id="create-nav" class="hidden"
+                onclick="showPage('create-project')">
+            + Create Project
+        </button>
+
+        <button id="logout-nav" class="secondary hidden"
+                onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+    <span id="account-status">Guest</span>
+</nav>
+
+<div id="message" class="hidden" role="status"></div>
+
+<main class="container">
+
+    <!-- HOME -->
+
+    <section id="home" class="page">
+
+        <div class="hero">
+            <div class="eyebrow">
+                DEPARTMENTAL ENGINEERING PLATFORM
+            </div>
+
+            <h1>Build. Compete. Innovate.</h1>
+
+            <p>Discover real-world challenges, demonstrate your
+engineering capabilities and contribute to campus innovation.</p>
+
+            <button onclick="loadProjects()">
+                Explore Available Projects
+            </button>
+        </div>
+
+        <div id="guest-cards" class="grid">
+
+            <div class="card">
+                <span class="badge">STUDENTS</span>
+                <h2>Student Portal</h2>
+                <p>Apply for projects and track your applications.</p>
+                <button onclick="showPage('student-login')">
+                    Student Login
+                </button>
+            </div>
+
+            <div class="card">
+                <span class="badge">REGISTRATION</span>
+                <h2>Join CampusVault</h2>
+                <p>Create your student account and start building.</p>
+                <button onclick="showPage('signup')">
+                    Register
+                </button>
+            </div>
+
+            <div class="card">
+                <span class="badge">FACULTY</span>
+                <h2>Faculty Portal</h2>
+                <p>Publish challenges and manage student applications.</p>
+                <button onclick="showPage('faculty-login')">
+                    Faculty Login
+                </button>
+            </div>
+
+        </div>
+
+        <div id="student-home" class="grid hidden">
+            <div class="card">
+                <h2>Find Your Next Challenge</h2>
+                <p>Browse available engineering projects.</p>
+                <button onclick="loadProjects()">Browse Projects</button>
+            </div>
+
+            <div class="card">
+                <h2>Track Applications</h2>
+                <p>Check your application decisions.</p>
+                <button onclick="loadMyApplications()">
+                    My Applications
+                </button>
+            </div>
+        </div>
+
+        <div id="faculty-home" class="grid hidden">
+            <div class="card">
+                <h2>Publish a Challenge</h2>
+                <p>Create a new departmental project.</p>
+                <button onclick="showPage('create-project')">
+                    Create Project
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>Manage Your Projects</h2>
+                <p>Review applicants and select students.</p>
+                <button onclick="loadProjects(true)">
+                    My Projects
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- STUDENT REGISTRATION -->
+
+    <section id="signup" class="page hidden">
+        <div class="form-box">
+            <h2>Student Registration</h2>
+
+            <form id="signup-form">
+                <label>Roll Number</label>
+                <input name="rollno" required>
+
+                <label>Password</label>
+                <input name="password" type="password"
+                       autocomplete="new-password" required>
+
+                <label>Semester</label>
+                <input name="semester" type="number"
+                       min="1" required>
+
+                <button type="submit">Create Account</button>
+            </form>
+        </div>
+    </section>
+
+
+    <!-- STUDENT LOGIN -->
+
+    <section id="student-login" class="page hidden">
+        <div class="form-box">
+            <h2>Student Login</h2>
+
+            <form id="student-login-form">
+                <label>Roll Number</label>
+                <input name="username"
+                       autocomplete="username" required>
+
+                <label>Password</label>
+                <input name="password" type="password"
+                       autocomplete="current-password" required>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </section>
+
+
+    <!-- FACULTY LOGIN -->
+
+    <section id="faculty-login" class="page hidden">
+        <div class="form-box">
+            <h2>Faculty Login</h2>
+
+            <form id="faculty-login-form">
+                <label>Email Address</label>
+                <input name="username" type="email"
+                       autocomplete="username" required>
+
+                <label>Password</label>
+                <input name="password" type="password"
+                       autocomplete="current-password" required>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </section>
+
+
+    <!-- PROJECT LISTING -->
+
+    <section id="projects" class="page hidden">
+
+        <div class="section-header">
+            <h1 id="projects-heading">Available Projects</h1>
+            <button class="secondary"
+                    onclick="loadProjects(ownProjectsOnly)">
+                Refresh
+            </button>
+        </div>
+
+        <div id="project-list" class="grid"></div>
+
+    </section>
+
+
+    <!-- CREATE PROJECT -->
+
+    <section id="create-project" class="page hidden">
+        <div class="form-box">
+
+            <h2>Publish a Project</h2>
+
+            <form id="project-form">
+                <label>Project Title</label>
+                <input name="title" required>
+
+                <label>Description</label>
+                <textarea name="description" required></textarea>
+
+                <label>Requirements</label>
+                <textarea name="requirements" required></textarea>
+
+                <label>Target Semester</label>
+                <input name="semester" type="number"
+                       min="1" required>
+
+                <label>Deadline</label>
+                <input name="deadline" type="date" required>
+
+                <button type="submit">Publish Project</button>
+            </form>
+
+        </div>
+    </section>
+
+
+    <!-- STUDENT APPLICATIONS -->
+
+    <section id="my-applications" class="page hidden">
+
+        <div class="section-header">
+            <h1>My Applications</h1>
+
+            <button class="secondary"
+                    onclick="loadMyApplications()">
+                Refresh
+            </button>
+        </div>
+
+        <div id="application-stats" class="stats"></div>
+        <div id="application-list" class="grid"></div>
+
+    </section>
+
+
+    <!-- FACULTY APPLICANT MANAGEMENT -->
+
+    <section id="applicants" class="page hidden">
+
+        <button class="secondary"
+                onclick="loadProjects(true)">
+            &larr; My Projects
+        </button>
+
+        <h1 id="applicants-heading">Project Applicants</h1>
+
+        <div id="applicant-stats" class="stats"></div>
+        <div id="applicant-list" class="grid"></div>
+
+    </section>
+
+</main>
+
+<footer>
+    CampusVault &middot; Independent Student Project
+    &middot; <a href="/docs">API Documentation</a>
+</footer>
+
+
+<script>
+
+// ==========================================
+// AUTHENTICATION STATE
+// ==========================================
+
+let token = null;
+let role = null;
+let userId = null;
+let ownProjectsOnly = false;
+let activeProject = null;
+
+
+// Decode JWT only for frontend display/filtering.
+// Actual authorization is handled by FastAPI.
+
+function readTokenPayload(jwt) {
+    let encoded = jwt.split(".")[1]
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    encoded = encoded.padEnd(
+        Math.ceil(encoded.length / 4) * 4, "="
+    );
+
+    return JSON.parse(atob(encoded));
+}
+
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+function showPage(pageId) {
+
+    const studentPages = ["my-applications"];
+    const facultyPages = ["create-project", "applicants"];
+
+    if (studentPages.includes(pageId) && role !== "student") {
+        showMessage("Student login required.", true);
+        return;
+    }
+
+    if (facultyPages.includes(pageId) && role !== "faculty") {
+        showMessage("Faculty login required.", true);
+        return;
+    }
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.add("hidden");
+    });
+
+    document.getElementById(pageId)
+        .classList.remove("hidden");
+
+    document.getElementById("message")
+        .classList.add("hidden");
+}
+
+function updateNavigation() {
+
+    const visibility = {
+        "my-apps-nav": role === "student",
+        "my-projects-nav": role === "faculty",
+        "create-nav": role === "faculty",
+        "logout-nav": Boolean(token),
+        "guest-cards": !token,
+        "student-home": role === "student",
+        "faculty-home": role === "faculty"
+    };
+
+    Object.entries(visibility).forEach(([id, visible]) => {
+        document.getElementById(id)
+            .classList.toggle("hidden", !visible);
+    });
+
+    document.getElementById("account-status").textContent =
+        role === "faculty" ? "Faculty Account" :
+        role === "student" ? "Student Account" : "Guest";
+}
+
+function showMessage(text, isError = false) {
+    const box = document.getElementById("message");
+    box.textContent = text;
+    box.className = isError ? "error" : "success";
+}
+
+
+// ==========================================
+// API REQUESTS
+// ==========================================
+
+async function apiRequest(url, options = {}, auth = false) {
+
+    const headers = new Headers(options.headers || {});
+
+    if (auth) {
+        if (!token) {
+            throw new Error("Please log in first.");
+        }
+
+        headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    const response = await fetch(url, {
+        ...options,
+        headers
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+
+        if (response.status === 401 && auth) {
+            logout(false);
+            throw new Error("Session expired. Please log in again.");
+        }
+
+        let detail = data?.detail;
+
+        if (Array.isArray(detail)) {
+            detail = detail.map(error =>
+                error.loc.join(".") + ": " + error.msg
+            ).join(" | ");
+        }
+
+        throw new Error(
+            detail || `Request failed (${response.status})`
+        );
+    }
+
+    return data;
+}
+
+function jsonRequest(method, payload) {
+    return {
+        method,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    };
+}
+
+
+// ==========================================
+// DOM HELPERS
+// ==========================================
+
+function element(tag, text = "", className = "") {
+
+    const node = document.createElement(tag);
+
+    node.textContent = text;
+    node.className = className;
+
+    return node;
+}
+
+function actionButton(text, handler, className = "") {
+
+    const button = element("button", text, className);
+
+    button.addEventListener("click", async () => {
+
+        button.disabled = true;
+
+        try {
+            await handler();
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    return button;
+}
+
+function statusBadge(status) {
+
+    const value = String(status || "pending").toLowerCase();
+
+    const allowed = ["pending", "accepted", "rejected"];
+
+    return element(
+        "span",
+        value.toUpperCase(),
+        "badge " + (allowed.includes(value) ? value : "")
+    );
+}
+
+function formatDate(value) {
+
+    if (!value) return "Not specified";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? String(value)
+        : date.toLocaleDateString("en-IN");
+}
+
+function renderStats(containerId, applications) {
+
+    const container = document.getElementById(containerId);
+
+    container.replaceChildren();
+
+    const stats = [
+        ["Total", applications.length],
+        ["Pending", applications.filter(
+            a => a.status?.toLowerCase() === "pending"
+        ).length],
+        ["Accepted", applications.filter(
+            a => a.status?.toLowerCase() === "accepted"
+        ).length],
+        ["Rejected", applications.filter(
+            a => a.status?.toLowerCase() === "rejected"
+        ).length]
+    ];
+
+    stats.forEach(([label, count]) => {
+
+        const card = element("div", "", "stat");
+
+        card.append(
+            element("span", label),
+            element("strong", count)
+        );
+
+        container.appendChild(card);
+    });
+}
+
+
+// ==========================================
+// FORM HANDLER
+// ==========================================
+
+function bindForm(formId, handler) {
+
+    const form = document.getElementById(formId);
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const button = form.querySelector(
+            'button[type="submit"]'
+        );
+
+        button.disabled = true;
+
+        try {
+            await handler(new FormData(form));
+            form.reset();
+        } catch (error) {
+            showMessage(error.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+
+
+// ==========================================
+// STUDENT REGISTRATION
+// ==========================================
+
+bindForm("signup-form", async form => {
+
+    await apiRequest("/student/signup", jsonRequest("POST", {
+        rollno: form.get("rollno"),
+        password: form.get("password"),
+        semester: Number(form.get("semester"))
+    }));
+
+    showPage("student-login");
+    showMessage("Account created. Please log in.");
+});
+
+
+// ==========================================
+// LOGIN AND LOGOUT
+// ==========================================
+
+async function login(form, accountType) {
+
+    const body = new URLSearchParams();
+
+    body.set("username", form.get("username"));
+    body.set("password", form.get("password"));
+
+    const data = await apiRequest(`/${accountType}/login`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body
+    });
+
+    const payload = readTokenPayload(data.access_token);
+
+    token = data.access_token;
+    role = accountType;
+    userId = Number(payload.sub);
+
+    updateNavigation();
+    showPage("home");
+    showMessage(`Logged in as ${accountType}.`);
+}
+
+bindForm("student-login-form", async form => {
+    await login(form, "student");
+});
+
+bindForm("faculty-login-form", async form => {
+    await login(form, "faculty");
+});
+
+function logout(notify = true) {
+
+    token = null;
+    role = null;
+    userId = null;
+    activeProject = null;
+    ownProjectsOnly = false;
+
+    [
+        "project-list",
+        "application-list",
+        "application-stats",
+        "applicant-list",
+        "applicant-stats"
+    ].forEach(id => {
+        document.getElementById(id).replaceChildren();
+    });
+
+    document.querySelectorAll("form").forEach(form => {
+        form.reset();
+    });
+
+    updateNavigation();
+    showPage("home");
+
+    if (notify) {
+        showMessage("Logged out successfully.");
+    }
+}
+
+
+// ==========================================
+// PROJECT LISTING
+// ==========================================
+
+async function loadProjects(onlyMine = false) {
+
+    if (onlyMine && role !== "faculty") {
+        showMessage("Faculty login required.", true);
+        return;
+    }
+
+    ownProjectsOnly = onlyMine;
+
+    showPage("projects");
+
+    document.getElementById("projects-heading").textContent =
+        onlyMine ? "My Projects" : "Available Projects";
+
+    const container = document.getElementById("project-list");
+
+    container.textContent = "Loading projects...";
+
+    const requestToken = token;
+
+    try {
+
+        let projects = await apiRequest("/projects/listprojects");
+
+        let applications = [];
+
+        if (role === "student") {
+            applications = await apiRequest("/apps/me", {}, true);
+        }
+
+        if (requestToken !== token) return;
+
+        if (onlyMine) {
+            projects = projects.filter(
+                project => Number(project.faculty_id) === userId
+            );
+        }
+
+        container.replaceChildren();
+
+        if (!projects.length) {
+            container.textContent = "No projects available.";
+            return;
+        }
+
+        projects.forEach(project => {
+
+            const card = element("article", "", "card");
+
+            card.append(
+                element(
+                    "span",
+                    `SEMESTER ${project.semester}`,
+                    "badge"
+                ),
+                element("h2", project.title),
+                element("p", project.description),
+                element("hr"),
+                element("h3", "Requirements"),
+                element("p", project.requirements),
+                element("p", `Deadline: ${project.deadline}`)
+            );
+
+            const actions = element("div", "", "actions");
+
+            if (role === "student") {
+
+                const existing = applications.find(
+                    app => Number(app.project_id) === Number(project.id)
+                );
+
+                if (existing) {
+
+                    actions.append(
+                        statusBadge(existing.status),
+                        element("span", "Already applied")
+                    );
+
+                } else {
+
+                    actions.appendChild(
+                        actionButton("Apply for Project", async () => {
+                            await applyForProject(project.id);
+                        })
+                    );
+                }
+
+            } else if (
+                role === "faculty" &&
+                Number(project.faculty_id) === userId
+            ) {
+
+                card.prepend(
+                    element("span", "YOUR PROJECT", "badge")
+                );
+
+                actions.appendChild(
+                    actionButton("View Applicants", async () => {
+                        await loadApplicants(project);
+                    })
+                );
+
+            } else if (!role) {
+
+                actions.appendChild(
+                    actionButton("Login to Apply", () => {
+                        showPage("student-login");
+                    }, "secondary")
+                );
+            }
+
+            card.appendChild(actions);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load projects.";
+        showMessage(error.message, true);
+    }
+}
+
+
+// ==========================================
+// CREATE PROJECT
+// ==========================================
+
+bindForm("project-form", async form => {
+
+    if (role !== "faculty") {
+        throw new Error("Faculty login required.");
+    }
+
+    const payload = {
+        title: form.get("title"),
+        description: form.get("description"),
+        requirements: form.get("requirements"),
+        semester: Number(form.get("semester")),
+        deadline: form.get("deadline")
+    };
+
+    await apiRequest(
+        "/projects/",
+        jsonRequest("POST", payload),
+        true
+    );
+
+    await loadProjects(true);
+
+    showMessage("Project published successfully.");
+});
+
+
+// ==========================================
+// APPLY FOR PROJECT
+// ==========================================
+
+async function applyForProject(projectId) {
+
+    if (role !== "student") {
+        throw new Error("Student login required.");
+    }
+
+    if (!confirm("Submit your application for this project?")) {
+        return;
+    }
+
+    await apiRequest(
+        `/projects/${projectId}/apply`,
+        { method: "POST" },
+        true
+    );
+
+    await loadProjects();
+
+    showMessage("Application submitted successfully.");
+}
+
+
+// ==========================================
+// STUDENT: MY APPLICATIONS
+// ==========================================
+
+async function loadMyApplications() {
+
+    if (role !== "student") return;
+
+    showPage("my-applications");
+
+    const container = document.getElementById("application-list");
+
+    container.textContent = "Loading applications...";
+
+    const requestToken = token;
+
+    try {
+
+        const [applications, projects] = await Promise.all([
+            apiRequest("/apps/me", {}, true),
+            apiRequest("/projects/listprojects")
+        ]);
+
+        if (requestToken !== token) return;
+
+        renderStats("application-stats", applications);
+
+        container.replaceChildren();
+
+        if (!applications.length) {
+            container.append(
+                element("p", "You have not applied for any projects."),
+                actionButton("Explore Projects", () => loadProjects())
+            );
+            return;
+        }
+
+        applications.forEach(app => {
+
+            const project = projects.find(
+                p => Number(p.id) === Number(app.project_id)
+            );
+
+            const card = element("article", "", "card");
+
+            card.append(
+                statusBadge(app.status),
+                element(
+                    "h2",
+                    project?.title || `Project #${app.project_id}`
+                ),
+                element("p", project?.description || ""),
+                element("hr"),
+                element("p", `Application ID: #${app.id}`),
+                element(
+                    "p",
+                    `Applied on: ${formatDate(app.created_at)}`
+                )
+            );
+
+            if (project) {
+                card.appendChild(
+                    element("p", `Deadline: ${project.deadline}`)
+                );
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load applications.";
+        showMessage(error.message, true);
+    }
+}
+
+
+// ==========================================
+// FACULTY: VIEW APPLICANTS
+// ==========================================
+
+async function loadApplicants(project) {
+
+    if (role !== "faculty") return;
+
+    activeProject = project;
+
+    showPage("applicants");
+
+    document.getElementById("applicants-heading").textContent =
+        `Applicants — ${project.title}`;
+
+    const container = document.getElementById("applicant-list");
+
+    container.textContent = "Loading applicants...";
+
+    const requestToken = token;
+
+    try {
+
+        const applicants = await apiRequest(
+            `/projects/${project.id}/apps`,
+            {},
+            true
+        );
+
+        if (requestToken !== token) return;
+
+        renderStats("applicant-stats", applicants);
+
+        container.replaceChildren();
+
+        if (!applicants.length) {
+            container.textContent = "No applications received yet.";
+            return;
+        }
+
+        applicants.forEach(app => {
+
+            const student = app.student;
+
+            const card = element("article", "", "card applicant-card");
+
+            card.append(
+    statusBadge(app.status),
+    element("h3", `Roll No: ${student.rollno}`),
+    element("p", `Semester: ${student.semester}`),
+    element("p", `Applied: ${formatDate(app.created_at)}`)
+);
+
+            const actions = element("div", "", "actions");
+
+            const currentStatus = String(app.status).toLowerCase();
+
+            if (currentStatus !== "accepted") {
+                actions.appendChild(
+                    actionButton("Accept", async () => {
+                        await updateApplication(app.id, "accepted");
+                    }, "accept")
+                );
+            }
+
+            if (currentStatus !== "rejected") {
+                actions.appendChild(
+                    actionButton("Reject", async () => {
+                        await updateApplication(app.id, "rejected");
+                    }, "reject")
+                );
+            }
+
+            if (currentStatus !== "pending") {
+                actions.appendChild(
+                    actionButton("Reset to Pending", async () => {
+                        await updateApplication(app.id, "pending");
+                    }, "secondary")
+                );
+            }
+
+            card.appendChild(actions);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load applicants.";
+        showMessage(error.message, true);
+    }
+}
+
+
+// ==========================================
+// FACULTY: APPLICATION DECISIONS
+// ==========================================
+
+async function updateApplication(applicationId, status) {
+
+    if (role !== "faculty") {
+        throw new Error("Faculty login required.");
+    }
+
+    if (!confirm(`Change application status to ${status}?`)) {
+        return;
+    }
+
+    const project = activeProject;
+
+    await apiRequest(
+        `/apps/${applicationId}`,
+        jsonRequest("PATCH", { status }),
+        true
+    );
+
+    if (project) {
+        await loadApplicants(project);
+    }
+
+    showMessage(`Application status updated to ${status}.`);
+}
+
+updateNavigation();
+
+</script>
+
+</body>
+</html>

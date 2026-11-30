@@ -1,4 +1,4 @@
-from sqlalchemy import String,Boolean,Column,Integer,ForeignKey,UniqueConstraint
+from sqlalchemy import String,Column,Integer,ForeignKey,UniqueConstraint
 from sqlalchemy.sql.sqltypes import TIMESTAMP
 from sqlalchemy.sql.expression import text
 from sqlalchemy.orm import Relationship,DeclarativeBase
