@@ -1,4 +1,4 @@
-from sqlalchemy import String,Column,Integer,ForeignKey,UniqueConstraint
+from sqlalchemy import String,Column,Integer,ForeignKey,UniqueConstraint,CheckConstraint
 from sqlalchemy.sql.sqltypes import TIMESTAMP
 from sqlalchemy.sql.expression import text
 from sqlalchemy.orm import Relationship,DeclarativeBase
@@ -6,6 +6,14 @@ from sqlalchemy.orm import Relationship,DeclarativeBase
 class Base(DeclarativeBase):
     pass
 
+class Admin(Base):
+    __tablename__ = 'admin'
+
+    id = Column(Integer,nullable=False,primary_key=True)
+    name = Column(String,nullable=False)
+    email = Column(String,nullable=False,unique=True)
+    password = Column(String,nullable=False)
+    created_at = Column(TIMESTAMP(timezone=True),nullable=False,server_default=text('now()'))
 class Student(Base):
     __tablename__ = 'students'
 
@@ -16,12 +24,17 @@ class Student(Base):
 
 class Faculty(Base):
     __tablename__ = 'faculty'
+    __table_args__ = (CheckConstraint("status IN ('pending', 'accepted', 'rejected')",name="valid_faculty_status"),)
 
     id = Column(Integer,nullable=False,primary_key=True)
     email = Column(String,nullable=False,unique=True)
     password = Column(String,nullable=False)
     name = Column(String,nullable=False)
+    status = Column(String,nullable=False,server_default='pending')
+    reviewed_by = Column(Integer,ForeignKey('admin.id',ondelete='SET NULL'),nullable=True)
+    reviewed_at = Column(TIMESTAMP(timezone=True),nullable=True)
 
+    admin = Relationship('Admin')
 class Project(Base):
     __tablename__ = 'projects'
 
@@ -48,3 +61,4 @@ class Application(Base):
 
     student = Relationship('Student')
     project = Relationship('Project')
+

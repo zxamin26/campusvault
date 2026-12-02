@@ -4,19 +4,19 @@ from app.database import SessionLocal
 
 
 def main():
-    email = input("Faculty email: ").strip()
-    name = input("Faculty name: ").strip()
+    email = input("Admin email: ").strip()
+    name = input("Admin name: ").strip()
     password = getpass("Password: ")
 
     db = SessionLocal()
     try:
-        if db.query(models.Faculty).filter(models.Faculty.email == email).first():
+        if db.query(models.Admin).filter(models.Admin.email == email).first():
             print("That email already exists.")
             return
-        fac = models.Faculty(email=email, name=name, password=passhash.hasher(password))
-        db.add(fac)
+        new_admin = models.Admin(email=email, name=name, password=passhash.hasher(password))
+        db.add(new_admin)
         db.commit()
-        print(f"Created faculty id={fac.id}")
+        print(f"Created admin id={new_admin.id}")
     finally:
         db.close()
 

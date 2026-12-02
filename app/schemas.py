@@ -1,10 +1,10 @@
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,EmailStr
 from datetime import datetime,date
 from typing import Literal,Annotated
 
 class StudentSignup(BaseModel):
     rollno: str
-    password: str
+    password: Annotated[str, Field(min_length=5)]
     semester: Annotated[int, Field(ge=1,le=8)]
     
 class ShowStudent(BaseModel):
@@ -22,11 +22,10 @@ class CreateProject(BaseModel):
     semester: int
     deadline: date
 
-class ShowProject(BaseModel):
+class ShowProject(CreateProject):
 
     id: int
     created_at: datetime
-    project: CreateProject
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -39,7 +38,7 @@ class ShowApplicant(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class ApplicationStatus(BaseModel):
+class PendingStatus(BaseModel):
     status: Literal["pending", "accepted", "rejected"]
 
 class ShowApplication(BaseModel):
@@ -49,5 +48,28 @@ class ShowApplication(BaseModel):
     project_id: int
     student: ShowStudent
     created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class ShowAdmin(BaseModel):
+
+    id: int
+    email: EmailStr
+    name: str
+
+class FacultySignup(BaseModel):
+
+    name: str
+    email: EmailStr
+    password: Annotated[str, Field(min_length=5)]
+
+class ShowFaculty(BaseModel):
+
+    id: int
+    name: str
+    email: EmailStr
+    status: Literal["pending", "accepted", "rejected"]
+    reviewed_by: int | None = None
+    reviewed_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)

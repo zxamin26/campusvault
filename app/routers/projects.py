@@ -29,7 +29,7 @@ def list_projects(db: Session = Depends(get_db)):
 
     return results
 
-@router.post("/{id}/apply",status_code=status.HTTP_201_CREATED)
+@router.post("/{id}/apply",status_code=status.HTTP_201_CREATED,response_model=schemas.ShowApplication)
 def apply_for_project(
                       id: int,
                       db: Session=Depends(get_db),
@@ -57,6 +57,7 @@ def apply_for_project(
     db.add(new_application)
     db.commit()
     db.refresh(new_application)
+    return new_application
 
 @router.get("/{id}/apps",response_model=list[schemas.ShowApplicant])
 def get_project_apps(id: int,

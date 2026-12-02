@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .vscode/
 .env.*
+node_modules/
+dist/
+.vite/
+npm-debug.log*

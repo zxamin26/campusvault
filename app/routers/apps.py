@@ -16,7 +16,7 @@ def my_apps(db: Session = Depends(get_db),
     return my_applications
 
 @router.patch("/{id}",response_model=schemas.ShowApplicant)
-def update_status(decision: schemas.ApplicationStatus,
+def update_status(decision: schemas.PendingStatus,
                   id: int,
                   db: Session = Depends(get_db),
                   current_faculty=Depends(oauth2.get_current_faculty)):
@@ -27,7 +27,7 @@ def update_status(decision: schemas.ApplicationStatus,
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail='Application not found')
 
     fac_verification = db.query(models.Project).join(models.Application).filter(and_(
-        models.Application.project_id == target_application.id,
+        models.Application.project_id == target_application.project_id,
         models.Project.faculty_id == current_faculty.id)).first()
 
     if not fac_verification:
