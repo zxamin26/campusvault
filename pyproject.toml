@@ -1,10 +1,10 @@
 [project]
 name = "campusvault"
 version = "0.1.0"
-description = "Add your description here"
+description = "One small step"
 readme = "README.md"
 authors = [
-    { name = "zxamin26", email = "prefool56@gmail.com" }
+    { name = "zxamin26" }
 ]
 requires-python = ">=3.14"
 dependencies = [
@@ -21,16 +21,23 @@ dependencies = [
     "uvicorn[standard]>=0.55.0",
 ]
 
-[project.scripts]
-campusvault = "campusvault:main"
-
-[build-system]
-requires = ["uv_build>=0.13.7,<0.14.0"]
-build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+pythonpath = ["."]
+markers = [
+    "config: Application configuration tests",
+    "auth: Authentication tests",
+]
+
+[tool.coverage.run]
+omit = ["app/admin_manager.py"]

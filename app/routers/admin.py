@@ -15,7 +15,7 @@ def admin_login(user_creds: OAuth2PasswordRequestForm = Depends(),
     admin = db.query(models.Admin).filter(
         models.Admin.email == user_creds.username).first()
 
-    if not admin or passhash.verify_pass(user_creds.password,admin.password):
+    if not admin or not passhash.verify_pass(user_creds.password,admin.password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail='Verification Failed')
 

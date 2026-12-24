@@ -7,7 +7,7 @@ from ..database import get_db
 
 router = APIRouter(prefix="/projects",tags=['Projects'])
 
-@router.post("/",response_model=schemas.CreateProject)
+@router.post("/",response_model=schemas.ShowProject)
 def create_project(project: schemas.CreateProject,
                    current_faculty = Depends(oauth2.get_current_faculty),
                    db: Session = Depends(get_db)

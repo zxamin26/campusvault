@@ -8,6 +8,11 @@ router = APIRouter(prefix='/student',tags=['Students'])
 
 @router.post("/signup",response_model=schemas.ShowStudent,status_code=status.HTTP_201_CREATED)
 def create_student(student: schemas.StudentSignup,db: Session = Depends(get_db)):
+    existing = db.query(models.Student).filter(models.Student.rollno == student.rollno).first()
+    if existing:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+            detail='Student with that rollno already exists')
+
     hashed_pass = passhash.hasher(student.password)
     student.password = hashed_pass
     new_student = models.Student(**student.model_dump())

@@ -8,3 +8,7 @@ node_modules/
 dist/
 .vite/
 npm-debug.log*
+.coverage
+htmlcov/
+*.egg-info/
+.idea/
